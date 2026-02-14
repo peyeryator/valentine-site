@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual Valentine 💌</title>
+<style>
+  :root {
+    --primary: #ff4d6d;
+    --secondary: #ffb3c1;
+    --bg: #fff0f3;
+  }
+  body {
+    margin:0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #ffd1dc 0%, #ffe6f0 100%);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    color:#333;
+  }
+  .container {
+    background: rgba(255,255,255,0.95);
+    padding:30px;
+    border-radius:25px;
+    box-shadow:0 15px 35px rgba(255, 77, 109, 0.2);
+    max-width:420px;
+    width:90%;
+    position:relative;
+    overflow:hidden;
+    transition: all 0.3s ease;
+  }
+  h1 { color: var(--primary); margin-bottom: 20px; }
+  input, textarea {
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:12px;
+    border:2px solid #eee;
+    font-size:1em;
+    box-sizing: border-box;
+    outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--secondary); }
+  
+  .btn-group { display: flex; gap: 10px; flex-direction: column; }
+  
+  button {
+    background-color: var(--primary);
+    color:white;
+    padding:12px 20px;
+    border:none;
+    border-radius:15px;
+    font-size:1.1em;
+    font-weight: bold;
+    cursor:pointer;
+    transition:0.3s;
+  }
+  button:hover { background-color:#ff1a3c; transform: translateY(-2px); }
+  button.secondary { background-color: #6c757d; font-size: 0.9em; margin-top: 10px; }
+
+  .message-card {
+    display:none;
+    animation:fadeIn 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .heart-main {
+    font-size:3em;
+    color: var(--primary);
+    display: inline-block;
+    animation: beat 1.2s infinite;
+    margin: 15px 0;
+  }
+  .share-section {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px dashed var(--secondary);
+  }
+  .url-display {
+    background: #f8f9fa;
+    padding: 8px;
+    font-size: 0.8em;
+    border-radius: 8px;
+    word-break: break-all;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .confetti-heart {
+    position: absolute;
+    color: var(--primary);
+    user-select: none;
+    pointer-events: none;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+  <!-- FORM VIEW -->
+  <div id="formSection">
+    <h1>Send a Valentine 💌</h1>
+    <input type="text" id="fromName" placeholder="Your Name">
+    <input type="text" id="toName" placeholder="Their Name">
+    <textarea id="messageText" rows="4" placeholder="Write something sweet..."></textarea>
+    <button onclick="generateLink()" style="width: 100%;">Create Magic 💖</button>
+  </div>
+
+  <!-- DISPLAY VIEW -->
+  <div class="message-card" id="messageCard">
+    <div class="heart-main">❤️</div>
+    <h2>To: <span id="receiver"></span></h2>
+    <p id="messageContent" style="font-size: 1.2em; line-height: 1.5; font-style: italic;"></p>
+    <p><strong>With love, <span id="sender"></span></strong></p>
+    
+    <div class="share-section" id="shareSection">
+      <p><small>Copy this link to send to your crush:</small></p>
+      <code class="url-display" id="shareLink"></code>
+      <button onclick="copyLink()" id="copyBtn">Copy Link 📋</button>
+      <button class="secondary" onclick="window.location.href = window.location.pathname">Create Your Own ✨</button>
+    </div>
+
+    <div id="replySection" style="display:none;">
+        <button class="secondary" onclick="window.location.href = window.location.pathname">Send a Valentine back! 💌</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function generateLink() {
+  const from = document.getElementById('fromName').value || "Someone special";
+  const to = document.getElementById('toName').value || "You";
+  const message = document.getElementById('messageText').value || "Happy Valentine’s Day! ❤️";
+
+  const params = new URLSearchParams({from, to, message});
+  const shareURL = window.location.origin + window.location.pathname + '?' + params.toString();
+
+  showCard(from, to, message, shareURL, true);
+}
+
+function showCard(from, to, message, link, isCreator) {
+  document.getElementById('receiver').innerText = to;
+  document.getElementById('sender').innerText = from;
+  document.getElementById('messageContent').innerText = message;
+  
+  const linkDisplay = document.getElementById('shareLink');
+  linkDisplay.innerText = link;
+
+  document.getElementById('formSection').style.display = 'none';
+  document.getElementById('messageCard').style.display = 'block';
+  
+  if(!isCreator) {
+      document.getElementById('shareSection').style.display = 'none';
+      document.getElementById('replySection').style.display = 'block';
+  }
+
+  createHeartConfetti();
+}
+
+function copyLink() {
+  const link = document.getElementById('shareLink').innerText;
+  navigator.clipboard.writeText(link).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.innerText = "Link Copied! ✅";
+    setTimeout(() => btn.innerText = "Copy Link 📋", 2000);
+  });
+}
+
+window.onload = function() {
+  const urlParams = new URLSearchParams(window.location.search);
+  if(urlParams.has('from') || urlParams.has('to')){
+    showCard(
+      urlParams.get('from') || "Secret Admirer", 
+      urlParams.get('to') || "Friend", 
+      urlParams.get('message') || "Happy Valentine's Day!", 
+      window.location.href,
+      false
+    );
+  }
+}
+
+function createHeartConfetti(){
+  const container = document.getElementById('mainContainer');
+  const symbols = ['❤️', '💖', '💝', '💕', '✨'];
+  for(let i=0; i<25; i++){
+    const heart = document.createElement('div');
+    heart.classList.add('confetti-heart');
+    heart.innerText = symbols[Math.floor(Math.random()*symbols.length)];
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.top = '-20px';
+    heart.style.fontSize = (Math.random() * 10 + 15) + 'px';
+    heart.style.transition = `transform ${Math.random()*3 + 2}s linear, opacity 2s`;
+    
+    container.appendChild(heart);
+
+    // Animate falling
+    setTimeout(() => {
+      heart.style.transform = `translateY(${container.offsetHeight + 50}px) rotate(${Math.random()*360}deg)`;
+      heart.style.opacity = '0';
+    }, 100);
+
+    setTimeout(() => heart.remove(), 4000);
+  }
+}
+</script>
+</body>
+</html>
